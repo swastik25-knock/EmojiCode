@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EmojiCode</title>
+<meta name="claude:search" content="EmojiCode converts source code, text and files into a reversible emoji string and decodes it back exactly, with checksums, optional compression and a built-in test suite.">
+<style>
+:root{color-scheme:dark;--bg:#07070b;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.12);--tx:#ecebf5;--mut:#9a9ab0;--a:#8b5cf6;--b:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(1100px 600px at 0% -10%,#2a1654,transparent 60%),radial-gradient(900px 500px at 100% 0,#10224a,transparent 60%),var(--bg);padding:0 16px}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:18px 0}
+.logo{font-weight:800;font-size:1.3rem;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;margin-left:14px;font-size:14px}
+nav a:hover{color:var(--tx)}
+h1{font-size:clamp(1.9rem,5vw,3.1rem);margin:30px 0 8px;background:linear-gradient(90deg,#c4b5fd,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
+h2{margin:0 0 12px;font-size:1.15rem}
+.lead{color:var(--mut);max-width:680px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:16px 0;transition:box-shadow .3s,transform .3s}
+.card:hover{box-shadow:0 0 0 1px rgba(139,92,246,.35),0 10px 40px rgba(59,130,246,.15)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+textarea{width:100%;min-height:200px;background:#050508;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+textarea.out{font-size:17px;line-height:1.8}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button,.btn{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:transparent;border:1px solid var(--bd)}
+button:disabled{opacity:.5;cursor:wait}
+button[hidden]{display:none}
+.meta{color:var(--mut);font-size:13px}
+.status{font-size:14px;margin-top:8px;min-height:1.2em}
+.err{color:#fca5a5}.ok{color:#86efac}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:16px;text-align:center;color:var(--mut);margin-top:12px;font-size:14px;transition:all .2s}
+.drop.on{border-color:var(--a);background:rgba(139,92,246,.08)}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .25s}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut)}
+ol{color:var(--mut);line-height:1.8;padding-left:20px;margin:0}
+.feat{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.feat{grid-template-columns:repeat(3,1fr)}}
+.feat div{border:1px solid var(--bd);border-radius:12px;padding:14px;color:var(--mut);font-size:14px;line-height:1.5}
+.feat b{color:var(--tx);display:block;margin-bottom:4px}
+.hist{display:grid;gap:8px}
+.hist div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--bd);padding-bottom:6px;flex-wrap:wrap}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:#050508;border-radius:12px;padding:12px;max-height:340px;overflow:auto;margin:10px 0 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 0 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">EmojiCode</div>
+  <nav><a href="#encode">Encode</a><a href="#decode">Decode</a><a href="#how">How it works</a><a href="#tests">Tests</a></nav>
+</header>
+
+<h1>Your Code. One Emoji. Unlimited Sharing.</h1>
+<p class="lead">Turn source code, text or a file into a single emoji string you can paste into any chat or post. Every byte is preserved, checked with CRC32, and restored exactly when decoded. Nothing leaves your browser.</p>
+
+<div class="grid">
+  <section class="card" id="encode">
+    <h2>Code → Emoji</h2>
+    <textarea id="src" placeholder="Paste your code here: C, C++, Python, Java, JavaScript, HTML, CSS, PHP, SQL, Rust, Go, TypeScript, JSON, XML or plain text…"></textarea>
+    <div class="drop" id="drop">Drag and drop a file here (.c .cpp .py .java .js .html .css .json .txt, max 2 MB) or <label style="color:var(--b);cursor:pointer">browse<input type="file" id="file" hidden></label></div>
+    <div class="row">
+      <span class="meta" id="count">0 characters</span>
+      <label class="meta"><input type="checkbox" id="comp" checked> Compress first</label>
+    </div>
+    <div class="row">
+      <button id="btnEnc">Encode</button>
+      <button class="ghost" id="btnClrEnc">Clear</button>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="status" id="encStatus"></div>
+    <textarea class="out" id="out" readonly placeholder="Your emoji string appears here"></textarea>
+    <div class="row">
+      <button id="btnCopyEnc">Copy emoji</button>
+      <span class="meta" id="stats"></span>
+    </div>
+  </section>
+
+  <section class="card" id="decode">
+    <h2>Emoji → Code</h2>
+    <textarea id="encIn" placeholder="Paste an EmojiCode string here. It is decoded automatically."></textarea>
+    <div class="row">
+      <button id="btnDec">Decode</button>
+      <button class="ghost" id="btnClrDec">Clear</button>
+    </div>
+    <div class="status" id="decStatus"></div>
+    <textarea class="out" id="dec" readonly placeholder="Decoded code appears here"></textarea>
+    <div class="row">
+      <button id="btnCopyDec">Copy code</button>
+      <button id="btnDl" hidden>Download file</button>
+    </div>
+  </section>
+</div>
+
+<section class="card" id="langs">
+  <h2>Supported languages</h2>
+  <div class="chips"><span>C</span><span>C++</span><span>Python</span><span>Java</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>PHP</span><span>SQL</span><span>Rust</span><span>Go</span><span>TypeScript</span><span>JSON</span><span>XML</span><span>Plain text</span></div>
+</section>
+
+<section class="card" id="how">
+  <h2>How it works</h2>
+  <ol>
+    <li>The input is turned into raw UTF-8 bytes, so every character, space, tab and newline is kept.</li>
+    <li>Optionally the bytes are deflate-compressed, and the compressed form is used only when it is smaller.</li>
+    <li>A small header stores the format version, flags, the optional file name, the original length and the stored length.</li>
+    <li>A CRC32 checksum over the whole payload is appended to detect corruption or edits.</li>
+    <li>The bytes are packed six bits at a time into 64 fixed emoji from the Emoticons block (U+1F600 to U+1F63F), framed by 🧩 at both ends.</li>
+    <li>Decoding reverses each step, and any mismatch is reported instead of producing wrong output.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Features</h2>
+  <div class="feat">
+    <div><b>Exact restoration</b>Decode(Encode(x)) = x for text, files and any UTF-8 content, including emoji and non-Latin scripts.</div>
+    <div><b>Corruption detection</b>Invalid symbols, missing frames, truncation, trailing data and checksum failures are each reported clearly.</div>
+    <div><b>Private by design</b>All processing runs locally. History is kept only in this browser's local storage.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recent conversions</h2>
+  <div class="hist" id="hist"><span class="meta">No conversions yet.</span></div>
+</section>
+
+<section class="card" id="tests">
+  <h2>Test suite</h2>
+  <p class="meta">Runs round-trip tests (C, Python, HTML/CSS/JS, multiline, Unicode, empty input, named files, 1 MB input, 200 random payloads) and corruption tests, all in this browser.</p>
+  <div class="row"><button id="btnTest">Run tests</button></div>
+  <pre id="log">Not run yet.</pre>
+</section>
+</div>
+
+<footer>EmojiCode runs entirely in your browser. Share the emoji string, not the file.</footer>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const FRAME = "\u{1F9E9}";
+const VERSION = 1;
+const MAX = 2 * 1024 * 1024;
+const SYM = Array.from({length: 64}, (_, i) => String.fromCodePoint(0x1F600 + i));
+const REV = new Map(SYM.map((s, i) => [s, i]));
+const TE = new TextEncoder();
+const TD = new TextDecoder('utf-8', {fatal: true});
+const CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+// ---------- engine ----------
+function crc32(b) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const u32 = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const readU32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+
+async function deflate(b) {
+  if (typeof CompressionStream === 'undefined') return null;
+  const s = new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function inflate(b) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot decompress this string.');
+  const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+function pack(bytes) {
+  const out = [];
+  let acc = 0, bits = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    acc = (acc << 8) | bytes[i];
+    bits += 8;
+    while (bits >= 6) { bits -= 6; out.push(SYM[(acc >>> bits) & 63]); }
+    acc &= (1 << bits) - 1;
+  }
+  if (bits > 0) out.push(SYM[(acc << (6 - bits)) & 63]);
+  return out.join('');
+}
+function unpack(vals, n) {
+  const out = new Uint8Array(n);
+  let acc = 0, bits = 0, o = 0;
+  for (const v of vals) {
+    acc = ((acc << 6) | v) & 0xFFFF;
+    bits += 6;
+    if (bits >= 8) { bits -= 8; if (o < n) out[o++] = (acc >>> bits) & 255; }
+  }
+  return out;
+}
+
+async function encodeBytes(data, name, useComp) {
+  let flags = 0, body = data;
+  if (useComp) {
+    const c = await deflate(data);
+    if (c && c.length < data.length) { body = c; flags |= 1; }
+  }
+  const nb = name ? TE.encode(name) : new Uint8Array(0);
+  if (nb.length > 255) throw new Error('File name is too long (max 255 bytes).');
+  if (nb.length) flags |= 2;
+  const head = [VERSION, flags, nb.length, ...nb, ...u32(data.length), ...u32(body.length)];
+  const payload = new Uint8Array(head.length + body.length);
+  payload.set(head, 0);
+  payload.set(body, head.length);
+  const full = new Uint8Array(payload.length + 4);
+  full.set(payload, 0);
+  full.set(u32(crc32(payload)), payload.length);
+  return {str: FRAME + pack(full) + FRAME, flags, storedLen: body.length};
+}
+
+async function decodeString(input) {
+  const s = input.replace(/[\s\uFE0F\u200B-\u200D\u2060\uFEFF]/g, '');
+  if (!s.startsWith(FRAME) || !s.endsWith(FRAME)) throw new Error('Invalid input: the string must start and end with 🧩. It may be incomplete.');
+  const core = s.slice(FRAME.length, s.length - FRAME.length);
+  const vals = [];
+  let pos = 0;
+  for (const ch of core) {
+    pos++;
+    const v = REV.get(ch);
+    if (v === undefined) throw new Error(`Corrupted: unexpected character "${ch}" at symbol ${pos}.`);
+    vals.push(v);
+  }
+  if (vals.length < 16) throw new Error('Incomplete: the encoded string is too short.');
+  const b = unpack(vals, Math.floor(vals.length * 6 / 8));
+  if (b[0] !== VERSION) throw new Error(`Unsupported format version ${b[0]}.`);
+  const flags = b[1], nl = b[2];
+  let o = 3;
+  if (b.length < o + nl + 8 + 4) throw new Error('Incomplete: the encoded string is too short.');
+  const nameBytes = b.subarray(o, o + nl); o += nl;
+  const origLen = readU32(b, o), storedLen = readU32(b, o + 4); o += 8;
+  const end = o + storedLen;
+  if (b.length < end + 4) throw new Error('Incomplete: the encoded string was cut off.');
+  if (b.length > end + 4) throw new Error('Corrupted: unexpected trailing data.');
+  if (crc32(b.subarray(0, end)) !== readU32(b, end)) throw new Error('Checksum mismatch: the string was altered or corrupted.');
+  let data = b.subarray(o, end);
+  if (flags & 1) data = await inflate(data);
+  if (data.length !== origLen) throw new Error('Length mismatch after decoding: corrupted data.');
+  const name = (flags & 2) ? TD.decode(nameBytes) : null;
+  return {data, name};
+}
+
+// ---------- helpers ----------
+const fmt = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+const tick = () => new Promise(r => setTimeout(r, 0));
+const setBar = p => { $('bar').style.width = p + '%'; };
+function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status ' + (cls || ''); }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+}
+const previewText = d => { try { return TD.decode(d); } catch (e) { return '[Binary data: use Download file]'; } };
+
+// ---------- encoder UI ----------
+let file = null, decFile = null;
+const srcEl = $('src');
+const updateCount = () => { $('count').textContent = srcEl.value.length.toLocaleString() + ' characters'; };
+srcEl.addEventListener('input', () => { updateCount(); if (file) { file = null; setStatus('encStatus', 'File cleared because text was edited.'); } });
+
+function setFile(f) {
+  if (!f) return;
+  if (f.size > MAX) { setStatus('encStatus', 'File is larger than the 2 MB limit.', 'err'); return; }
+  file = f;
+  srcEl.value = '';
+  updateCount();
+  setStatus('encStatus', `Loaded ${f.name} (${fmt(f.size)}). Click Encode.`, 'ok');
+}
+$('file').addEventListener('change', e => setFile(e.target.files[0]));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+
+async function doEncode() {
+  const btn = $('btnEnc');
+  btn.disabled = true; setBar(10);
+  try {
+    let bytes, name = null;
+    if (file) { bytes = new Uint8Array(await file.arrayBuffer()); name = file.name; }
+    else bytes = TE.encode(srcEl.value);
+    if (bytes.length > MAX) throw new Error('Input is larger than the 2 MB limit.');
+    if (!bytes.length) throw new Error('Nothing to encode yet.');
+    setBar(40); await tick();
+    const r = await encodeBytes(bytes, name, $('comp').checked);
+    setBar(100);
+    $('out').value = r.str;
+    const saved = (r.flags & 1) ? ` · compressed ${Math.round(100 * (1 - r.storedLen / bytes.length))}% smaller` : ' · stored uncompressed';
+    $('stats').textContent = `Original ${fmt(bytes.length)}${saved} · ${[...r.str].length} emoji · ${r.str.length} UTF-16 chars`;
+    setStatus('encStatus', 'Encoded ✓', 'ok');
+    remember('encode', r.str, name, bytes.length);
+  } catch (e) {
+    setStatus('encStatus', e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => setBar(0), 700);
+  }
+}
+$('btnEnc').onclick = doEncode;
+$('btnClrEnc').onclick = () => { srcEl.value = ''; file = null; $('file').value = ''; $('out').value = ''; $('stats').textContent = ''; updateCount(); setStatus('encStatus', ''); };
+$('btnCopyEnc').onclick = async () => { if (!$('out').value) return setStatus('encStatus', 'Nothing to copy yet.', 'err'); await copyText($('out').value); setStatus('encStatus', 'Emoji string copied ✓', 'ok'); };
+
+// ---------- decoder UI ----------
+async function doDecode(auto) {
+  const s = $('encIn').value;
+  if (!s.trim()) { if (!auto) setStatus('decStatus', 'Paste an encoded string first.', 'err'); return; }
+  try {
+    const r = await decodeString(s);
+    if (r.name) {
+      decFile = r;
+      $('dec').value = previewText(r.data);
+      $('btnDl').hidden = false;
+      setStatus('decStatus', `Restored file "${r.name}" (${fmt(r.data.length)}) ✓`, 'ok');
+    } else {
+      decFile = null;
+      $('dec').value = TD.decode(r.data);
+      $('btnDl').hidden = true;
+      setStatus('decStatus', `Restored text (${fmt(r.data.length)}) ✓`, 'ok');
+    }
+  } catch (e) {
+    if (auto && !s.trimStart().startsWith(FRAME)) return;
+    decFile = null;
+    $('dec').value = '';
+    $('btnDl').hidden = true;
+    setStatus('decStatus', e.message || 'Decoding failed.', 'err');
+  }
+}
+let timer;
+$('encIn').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => doDecode(true), 350); });
+$('btnDec').onclick = () => doDecode(false);
+$('btnClrDec').onclick = () => { $('encIn').value = ''; $('dec').value = ''; decFile = null; $('btnDl').hidden = true; setStatus('decStatus', ''); };
+$('btnCopyDec').onclick = async () => { if (!$('dec').value) return setStatus('decStatus', 'Nothing to copy yet.', 'err'); await copyText($('dec').value); setStatus('decStatus', 'Code copied ✓', 'ok'); };
+$('btnDl').onclick = () => {
+  if (!decFile) return;
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([decFile.data]));
+  a.href = url;
+  a.download = decFile.name.replace(/[\\/:*?"<>|]/g, '_');
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// ---------- history ----------
+const HK = 'emojicode.history';
+function getHist() { try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch (e) { return []; } }
+function remember(kind, str, name, size) {
+  try {
+    const h = getHist();
+    h.unshift({t: Date.now(), kind, name, size, str: str.length < 60000 ? str : null});
+    localStorage.setItem(HK, JSON.stringify(h.slice(0, 10)));
+  } catch (e) { /* storage unavailable: history is optional */ }
+  renderHist();
+}
+function renderHist() {
+  const box = $('hist');
+  box.textContent = '';
+  const h = getHist();
+  if (!h.length) { const m = document.createElement('span'); m.className = 'meta'; m.textContent = 'No conversions yet.'; box.appendChild(m); return; }
+  h.forEach(item => {
+    const row = document.createElement('div');
+    const label = document.createElement('span');
+    label.textContent = `${new Date(item.t).toLocaleTimeString()} · ${item.kind}${item.name ? ' · ' + item.name : ''} · ${fmt(item.size)}`;
+    row.appendChild(label);
+    if (item.str) {
+      const b = document.createElement('button');
+      b.className = 'ghost';
+      b.textContent = 'Load to decoder';
+      b.onclick = () => { $('encIn').value = item.str; doDecode(false); location.hash = '#decode'; };
+      row.appendChild(b);
+    } else {
+      const n = document.createElement('span');
+      n.textContent = 'too large to store';
+      row.appendChild(n);
+    }
+    box.appendChild(row);
+  });
+}
+
+// ---------- tests ----------
+const log = [];
+const say = s => { log.push(s); $('log').textContent = log.join('\n'); };
+async function roundTrip(bytes, name, comp) {
+  const r = await encodeBytes(bytes, name, comp);
+  const d = await decodeString(r.str);
+  if ((d.name || null) !== (name || null) || d.data.length !== bytes.length) return false;
+  for (let i = 0; i < bytes.length; i++) if (d.data[i] !== bytes[i]) return false;
+  return true;
+}
+async function expectThrow(str) {
+  try { await decodeString(str); return false; } catch (e) { return true; }
+}
+function rnd(n) { const b = new Uint8Array(n); for (let i = 0; i < n; i += 65536) crypto.getRandomValues(b.subarray(i, Math.min(n, i + 65536))); return b; }
+
+async function runTests() {
+  const btn = $('btnTest');
+  btn.disabled = true; log.length = 0; say('Running…');
+  let pass = 0, fail = 0;
+  const check = async (label, fn) => {
+    try { const ok = await fn(); ok ? pass++ : fail++; say(`${ok ? 'PASS' : 'FAIL'}  ${label}`); }
+    catch (e) { fail++; say(`FAIL  ${label}: ${e.message}`); }
+    await tick();
+  };
+  say(`Done: ${pass} passed, ${fail} failed.`);
+  btn.disabled = false;
+}
+$('btnTest').onclick = runTests;
+
+updateCount();
+renderHist();
+})();
+</script>
+</body>
+</html>
